@@ -1,211 +1,291 @@
-/* Kozmikdent v2 — etkileşimler (bağımlılıksız) */
+/* Kozmikdent — etkileşimler: menü, sekmeler, randevu sihirbazı, harita (bağımlılıksız) */
 (function () {
   'use strict';
-  var WA = '905465453977';
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function $(s, r) { return (r || document).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var WA_NUMBER = '905465453977';
 
-  /* Üst bar + menü */
-  var top = $('.top');
-  function onScroll() { top.classList.toggle('is-scrolled', window.scrollY > 30); }
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  var burger = $('.burger'), menu = $('#menu');
-  burger.addEventListener('click', function () {
-    var o = menu.classList.toggle('is-open'); burger.setAttribute('aria-expanded', String(o));
-  });
-  menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') { menu.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); } });
-
-  /* Kaydırınca belirme */
-  var revealEls = $$('.sec-head, .panel-lead, .cards, .doctor-card, .facts li, .steps li, .place-card, .insta-card, .faq');
-  if ('IntersectionObserver' in window && !reduce) {
-    revealEls.forEach(function (el) { el.classList.add('reveal'); });
-    var io = new IntersectionObserver(function (ents) {
-      ents.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { threshold: 0.12 });
-    revealEls.forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
-  }
-
-  /* Sekmeler */
-  var tabs = $$('[role=tab]');
-  function sel(t, focus) {
-    tabs.forEach(function (x) {
-      var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
-      document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+  /* ---------- Mobil menü ---------- */
+  var toggle = document.querySelector('.nav-toggle');
+  var nav = document.getElementById('site-nav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
     });
-    if (focus) t.focus();
+    nav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); }
+    });
   }
-  tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { sel(t); });
-    t.addEventListener('keydown', function (e) {
-      var n = { ArrowRight: tabs[(i + 1) % tabs.length], ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs[tabs.length - 1] }[e.key];
-      if (n) { e.preventDefault(); sel(n, true); }
+
+  /* ---------- Sekmeler (WAI-ARIA tabs) ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  function selectTab(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { selectTab(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var n = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === 'Home') n = tabs[0];
+      if (e.key === 'End') n = tabs[tabs.length - 1];
+      if (n) { e.preventDefault(); selectTab(n, true); }
     });
   });
 
-  /* Yorum çemberleri: oklar, sürükleme, klavye */
-  var track = $('#orbit');
-  function step() { var b = $('.bubble', track); return b ? b.offsetWidth + 22 : 320; }
-  $$('.reviews-ctrl .round').forEach(function (b) {
-    b.addEventListener('click', function () { track.scrollBy({ left: step() * Number(b.dataset.dir), behavior: reduce ? 'auto' : 'smooth' }); });
-  });
-  track.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight') { track.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }); e.preventDefault(); }
-    if (e.key === 'ArrowLeft') { track.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }); e.preventDefault(); }
-  });
-  var drag = null;
-  track.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'mouse' || e.target.closest('a')) return;
-    drag = { x: e.clientX, s: track.scrollLeft }; track.classList.add('is-drag'); track.setPointerCapture(e.pointerId);
-  });
-  track.addEventListener('pointermove', function (e) { if (drag) track.scrollLeft = drag.s - (e.clientX - drag.x); });
-  function endDrag() { if (drag) { drag = null; track.classList.remove('is-drag'); } }
-  track.addEventListener('pointerup', endDrag); track.addEventListener('pointercancel', endDrag);
-
-  /* Randevu sihirbazı */
+  /* ---------- Veri ---------- */
+  var DOCTORS = {
+    ozan: { name: 'Uzm. Dt. Ozan Acar', role: 'Ortodonti Uzmanı' },
+    irem: { name: 'Uzm. Dt. İrem Aşkın Acar', role: 'Dişeti Hastalıkları ve Cerrahisi Uzmanı' },
+    meltem: { name: 'Dt. Meltem Güçlü', role: 'Diş Hekimi' },
+    any: { name: 'Fark etmez', role: 'Klinik uygun hekime yönlendirsin' }
+  };
+  var GROUP_DOCTOR = { ortodonti: 'ozan', periodontoloji: 'irem', estetik: null, genel: 'meltem' };
   var SERVICES = [
-    { id: 'muayene', name: 'Muayene / emin değilim', note: 'İlk değerlendirme', c: 'var(--sun)' },
-    { id: 'seffaf', name: 'Şeffaf plak / diş teli', note: 'Ortodonti', c: 'var(--violet)' },
-    { id: 'cocuk', name: 'Çocuk ortodontisi', note: '6 yaş ve üzeri', c: 'var(--violet)' },
-    { id: 'diseti', name: 'Dişeti tedavisi', note: 'Periodontoloji', c: 'var(--coral)' },
-    { id: 'implant', name: 'İmplant / çekim', note: 'Cerrahi', c: 'var(--coral)' },
-    { id: 'estetik', name: 'Kaplama / beyazlatma', note: 'Estetik', c: 'var(--mint)' },
-    { id: 'genel', name: 'Ağrı, dolgu, kanal', note: 'Genel', c: 'var(--lilac)' },
-    { id: 'kontrol', name: 'Kontrol randevusu', note: 'Mevcut hasta', c: 'var(--lilac)' }
+    { id: 'muayene', name: 'Muayene / emin değilim', note: 'İlk değerlendirme', group: 'genel' },
+    { id: 'seffaf-plak', name: 'Şeffaf plak', note: 'Ortodonti', group: 'ortodonti' },
+    { id: 'dis-teli', name: 'Diş teli', note: 'Ortodonti', group: 'ortodonti' },
+    { id: 'cocuk-orto', name: 'Çocuk ortodontisi', note: '6 yaş ve üzeri', group: 'ortodonti' },
+    { id: 'diseti', name: 'Dişeti tedavisi', note: 'Kanama, çekilme', group: 'periodontoloji' },
+    { id: 'implant', name: 'İmplant', note: 'Eksik diş', group: 'periodontoloji' },
+    { id: 'cekim', name: 'Diş çekimi', note: 'Gömülü / yirmi yaş', group: 'periodontoloji' },
+    { id: 'kaplama', name: 'Kaplama / gülüş tasarımı', note: 'Estetik ve protez', group: 'estetik' },
+    { id: 'beyazlatma', name: 'Diş beyazlatma', note: 'Estetik', group: 'estetik' },
+    { id: 'kanal', name: 'Ağrı / kanal tedavisi', note: 'Genel', group: 'genel' },
+    { id: 'dolgu', name: 'Dolgu ve kontrol', note: 'Genel', group: 'genel' },
+    { id: 'plak', name: 'Gece / sporcu plağı', note: 'Koruyucu', group: 'genel' }
   ];
-  var GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-  var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-  // Google işletme profili: Pzt–Cmt 10:00–19:00 (son slot 18:30)
-  function hours() { return [600, 1140]; }
-  var STEP = 30, BUFFER = 60;
+  var DAYS_TR = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  var MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  var OPEN_MIN = 10 * 60, LAST_SLOT_MIN = 18 * 60 + 30, STEP_MIN = 30, BUFFER_MIN = 60;
 
-  var form = $('#wizard'), steps = $$('.step', form), fill = $('#wiz-fill'), msg = $('#wiz-msg');
-  var next = $('#next'), back = $('#back'), done = $('#done'), nav = $('#wiz-nav');
-  var cur = 1, st = { service: null, day: null, slot: null };
+  /* ---------- Randevu sihirbazı ---------- */
+  var form = document.getElementById('wizard');
+  if (!form) return;
+  var steps = Array.prototype.slice.call(form.querySelectorAll('.wiz-step'));
+  var progress = Array.prototype.slice.call(form.querySelectorAll('.wiz-progress li'));
+  var btnNext = document.getElementById('wiz-next');
+  var btnBack = document.getElementById('wiz-back');
+  var live = document.getElementById('wiz-live');
+  var done = document.getElementById('wiz-done');
+  var navBar = form.querySelector('.wiz-nav');
+  var current = 1;
+  var state = { service: null, doctor: null, day: null, slot: null };
 
-  function radio(cls, name, val, inner, checked) {
-    var id = name + '-' + val, w = document.createElement('div');
-    w.className = cls;
-    w.innerHTML = '<input type="radio" name="' + name + '" id="' + id + '" value="' + val + '"' + (checked ? ' checked' : '') + '><label for="' + id + '">' + inner + '</label>';
-    return w;
+  function el(tag, attrs, html) {
+    var n = document.createElement(tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (html != null) n.innerHTML = html;
+    return n;
   }
-  function renderServices() {
-    var box = $('#o-service'); box.innerHTML = '';
-    SERVICES.forEach(function (s) {
-      var el = radio('opt', 'service', s.id, '<i style="--oc:' + s.c + '"></i><span>' + esc(s.name) + '<small>' + esc(s.note) + '</small></span>', st.service === s.id);
-      box.appendChild(el);
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function choice(name, value, title, sub, checked) {
+    var id = name + '-' + value;
+    var wrap = el('div', { 'class': 'choice' });
+    var input = el('input', { type: 'radio', name: name, id: id, value: value });
+    if (checked) input.checked = true;
+    wrap.appendChild(input);
+    wrap.appendChild(el('label', { 'for': id }, '<b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '')));
+    return wrap;
+  }
+
+  function renderServices(priorityGroup) {
+    var box = document.getElementById('choice-service');
+    box.innerHTML = '';
+    var list = SERVICES.slice();
+    if (priorityGroup) {
+      list.sort(function (a, b) { return (b.group === priorityGroup) - (a.group === priorityGroup); });
+    }
+    list.forEach(function (s) { box.appendChild(choice('service', s.id, s.name, s.note, state.service === s.id)); });
+  }
+  function renderDoctors() {
+    var box = document.getElementById('choice-doctor');
+    box.innerHTML = '';
+    var svc = SERVICES.filter(function (s) { return s.id === state.service; })[0];
+    var rec = svc && svc.id !== 'muayene' ? GROUP_DOCTOR[svc.group] : null;
+    var order = ['any', 'ozan', 'irem', 'meltem'];
+    if (rec) { order = [rec].concat(order.filter(function (d) { return d !== rec; })); }
+    if (!state.doctor) state.doctor = rec || 'any';
+    order.forEach(function (d) {
+      var sub = DOCTORS[d].role + (d === rec ? ' · Bu tedavi için önerilen' : '');
+      box.appendChild(choice('doctor', d, DOCTORS[d].name, sub, state.doctor === d));
     });
   }
-  function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function nowMin() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
-  function days() {
-    var out = [], base = new Date(); base.setHours(0, 0, 0, 0);
+  function minutesNow() { var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+  function sameDay(a, b) { return a.toDateString() === b.toDateString(); }
+  function availableDays() {
+    var out = [], d = new Date(); d.setHours(0, 0, 0, 0);
+    var today = new Date();
     for (var i = 0; out.length < 12 && i < 21; i++) {
-      var d = new Date(base.getTime() + i * 864e5);
-      if (d.getDay() === 0) continue;
-      if (i === 0 && nowMin() + BUFFER > hours(d)[1] - STEP) continue;
-      out.push(d);
+      var day = new Date(d.getTime() + i * 86400000);
+      if (day.getDay() === 0) continue; // Pazar kapalı
+      if (sameDay(day, today) && minutesNow() + BUFFER_MIN > LAST_SLOT_MIN) continue;
+      out.push(day);
     }
     return out;
   }
-  function parse(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function renderDays() {
-    var box = $('#o-day'), list = days(); box.innerHTML = '';
-    if (!st.day || !list.some(function (d) { return key(d) === st.day; })) { st.day = key(list[0]); st.slot = null; }
-    list.forEach(function (d, i) {
-      var lbl = (i === 0 && key(d) === key(new Date())) ? 'Bugün' : GUN[d.getDay()].slice(0, 3);
-      box.appendChild(radio('day', 'day', key(d), '<small>' + lbl + '</small><b>' + d.getDate() + '</b><small>' + AY[d.getMonth()].slice(0, 3) + '</small>', st.day === key(d)));
+    var box = document.getElementById('choice-day');
+    box.innerHTML = '';
+    var days = availableDays();
+    if (!state.day || !days.some(function (d) { return dayKey(d) === state.day; })) state.day = dayKey(days[0]);
+    days.forEach(function (d, i) {
+      var title = String(d.getDate());
+      var sub = (i === 0 && sameDay(d, new Date()) ? 'Bugün' : DAYS_TR[d.getDay()].slice(0, 3)) + ' · ' + MONTHS_TR[d.getMonth()].slice(0, 3);
+      box.appendChild(choice('day', dayKey(d), title, sub, state.day === dayKey(d)));
     });
     renderSlots();
   }
   function renderSlots() {
-    var box = $('#o-slot'); box.innerHTML = '';
-    var d = parse(st.day), h = hours(d), min = key(d) === key(new Date()) ? nowMin() + BUFFER : 0, any = false;
-    for (var m = h[0]; m < h[1]; m += STEP) {
+    var box = document.getElementById('choice-slot');
+    box.innerHTML = '';
+    var isToday = state.day === dayKey(new Date());
+    var min = isToday ? minutesNow() + BUFFER_MIN : 0;
+    var any = false;
+    for (var m = OPEN_MIN; m <= LAST_SLOT_MIN; m += STEP_MIN) {
       if (m < min) continue;
-      var t = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2);
-      box.appendChild(radio('slot', 'slot', t, t, st.slot === t)); any = true;
+      var t = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2);
+      box.appendChild(choice('slot', t, t, null, state.slot === t));
+      any = true;
     }
-    if (!any) box.innerHTML = '<p class="hint">Bu gün için uygun saat kalmadı.</p>';
+    if (!any) box.appendChild(el('p', { 'class': 'hint' }, 'Bu gün için uygun saat kalmadı, başka bir gün seçin.'));
   }
+  function dayLabel(key) {
+    var p = key.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.getDate() + ' ' + MONTHS_TR[d.getMonth()] + ' ' + DAYS_TR[d.getDay()];
+  }
+
   form.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.name === 'service') { st.service = t.value; msg.textContent = ''; }
-    if (t.name === 'day') { st.day = t.value; st.slot = null; renderSlots(); }
-    if (t.name === 'slot') { st.slot = t.value; msg.textContent = ''; }
+    if (t.name === 'service') { state.service = t.value; state.doctor = null; }
+    if (t.name === 'doctor') state.doctor = t.value;
+    if (t.name === 'day') { state.day = t.value; state.slot = null; renderSlots(); }
+    if (t.name === 'slot') state.slot = t.value;
   });
 
-  function setErr(id, text, input) { $('#' + id).textContent = text || ''; input.setAttribute('aria-invalid', text ? 'true' : 'false'); }
-  function phone(v) { var d = String(v).replace(/\D/g, ''); if (d.indexOf('90') === 0 && d.length === 12) d = d.slice(2); if (d.charAt(0) === '0') d = d.slice(1); return d; }
-  function valid(s) {
-    if (s === 1 && !st.service) { msg.textContent = 'Lütfen bir konu seçin.'; return false; }
-    if (s === 2 && !form.querySelector('input[name=slot]:checked')) { msg.textContent = 'Lütfen bir saat seçin.'; return false; }
-    if (s === 3) {
-      var ok = true, ad = $('#f-ad'), tel = $('#f-tel'), kv = $('#f-kvkk'), v = ad.value.trim();
-      if (v.length < 3 || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(v)) { setErr('e-ad', 'Lütfen adınızı ve soyadınızı yazın.', ad); ok = false; } else setErr('e-ad', '', ad);
-      if (!/^[2-5]\d{9}$/.test(phone(tel.value))) { setErr('e-tel', 'Geçerli bir telefon yazın (ör. 0532 123 45 67).', tel); ok = false; } else setErr('e-tel', '', tel);
+  function setErr(id, msg, input) {
+    document.getElementById(id).textContent = msg || '';
+    if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+  function normPhone(v) {
+    var d = String(v).replace(/\D/g, '');
+    if (d.indexOf('90') === 0 && d.length === 12) d = d.slice(2);
+    if (d.charAt(0) === '0') d = d.slice(1);
+    return d;
+  }
+  function validate(step) {
+    if (step === 1 && !state.service) { live.textContent = 'Lütfen bir tedavi seçin.'; flash('choice-service'); return false; }
+    if (step === 2 && !state.doctor) { live.textContent = 'Lütfen hekim tercihi seçin.'; return false; }
+    if (step === 3 && !form.querySelector('input[name=slot]:checked')) { live.textContent = 'Lütfen bir saat seçin.'; flash('choice-slot'); return false; }
+    if (step === 4) {
+      var ok = true;
+      var ad = document.getElementById('f-ad'), tel = document.getElementById('f-tel'), kv = document.getElementById('f-kvkk');
+      var adV = ad.value.trim();
+      if (adV.length < 3 || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(adV)) { setErr('e-ad', 'Lütfen adınızı ve soyadınızı yazın.', ad); ok = false; } else setErr('e-ad', '', ad);
+      var p = normPhone(tel.value);
+      if (!/^[2-5]\d{9}$/.test(p)) { setErr('e-tel', 'Geçerli bir telefon numarası yazın (ör. 0532 123 45 67).', tel); ok = false; } else setErr('e-tel', '', tel);
       if (!kv.checked) { setErr('e-kvkk', 'Devam etmek için aydınlatma metnini onaylayın.', kv); ok = false; } else setErr('e-kvkk', '', kv);
-      if (!ok) { var f = form.querySelector('[aria-invalid=true]'); if (f) f.focus(); }
+      if (!ok) { var first = form.querySelector('[aria-invalid=true]'); if (first) first.focus(); }
       return ok;
     }
     return true;
   }
-  function go(s) {
-    cur = s; msg.textContent = '';
-    if (s === 2) renderDays();
-    steps.forEach(function (el) { el.hidden = Number(el.dataset.step) !== s; });
-    fill.style.width = (s / 3 * 100) + '%';
-    back.hidden = s === 1;
-    next.textContent = s === 3 ? 'Talebi hazırla' : 'Devam';
+  function flash(id) {
+    var box = document.getElementById(id);
+    box.style.outline = '2px solid #B3261E'; box.style.outlineOffset = '4px';
+    setTimeout(function () { box.style.outline = ''; }, 1400);
   }
-  function focusStep() { var f = steps[cur - 1].querySelector('input:checked, input, select'); if (f) f.focus({ preventScroll: true }); }
-  next.addEventListener('click', function () {
-    if (!valid(cur)) return;
-    if (cur < 3) { go(cur + 1); focusStep(); } else finish();
+
+  function go(step) {
+    current = step;
+    if (step === 2) renderDoctors();
+    if (step === 3) renderDays();
+    steps.forEach(function (s) { s.hidden = Number(s.dataset.step) !== step; });
+    progress.forEach(function (p, i) {
+      p.classList.toggle('is-active', i + 1 === step);
+      p.classList.toggle('is-done', i + 1 < step);
+    });
+    btnBack.hidden = step === 1;
+    btnNext.textContent = step === 4 ? 'Talebi hazırla' : 'Devam';
+    live.textContent = '';
+  }
+  function focusStep() {
+    var f = steps[current - 1].querySelector('input:checked, input, textarea');
+    if (f) f.focus({ preventScroll: true });
+  }
+
+  btnNext.addEventListener('click', function () {
+    if (!validate(current)) return;
+    if (current < 4) { go(current + 1); focusStep(); return; }
+    finish();
   });
-  back.addEventListener('click', function () { go(cur - 1); focusStep(); });
-  form.addEventListener('submit', function (e) { e.preventDefault(); next.click(); });
+  btnBack.addEventListener('click', function () { if (current > 1) { go(current - 1); focusStep(); } });
 
   function finish() {
-    var s = SERVICES.filter(function (x) { return x.id === st.service; })[0], d = parse(st.day);
+    var svc = SERVICES.filter(function (s) { return s.id === state.service; })[0];
+    var ad = document.getElementById('f-ad').value.trim();
+    var tel = '0' + normPhone(document.getElementById('f-tel').value);
+    var not = document.getElementById('f-not').value.trim();
     var rows = [
-      ['Konu', s.name],
-      ['Tercih', d.getDate() + ' ' + AY[d.getMonth()] + ' ' + GUN[d.getDay()] + ', ' + st.slot],
-      ['Hekim', $('#f-hekim').value],
-      ['Ad soyad', $('#f-ad').value.trim()],
-      ['Telefon', '0' + phone($('#f-tel').value)]
+      ['Tedavi', svc.name],
+      ['Hekim', DOCTORS[state.doctor].name],
+      ['Tercih', dayLabel(state.day) + ', ' + state.slot],
+      ['Ad soyad', ad],
+      ['Telefon', tel]
     ];
-    $('#summary').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
-    var text = 'Merhaba, web sitesi üzerinden randevu talebi oluşturdum.\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + '\nUygunluğa göre dönüşünüzü bekliyorum.';
-    $('#wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
-    steps.forEach(function (el) { el.hidden = true; });
-    nav.hidden = true; fill.style.width = '100%'; done.hidden = false; done.focus();
+    if (not) rows.push(['Not', not]);
+    var sum = document.getElementById('summary');
+    sum.innerHTML = rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+    var msg = 'Merhaba, web sitesi üzerinden randevu talebi oluşturdum.\n' +
+      rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') +
+      '\nUygunluğa göre dönüşünüzü bekliyorum.';
+    document.getElementById('wa-send').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+    steps.forEach(function (s) { s.hidden = true; });
+    form.querySelector('.wiz-progress').hidden = true;
+    navBar.hidden = true;
+    done.hidden = false;
+    done.focus();
   }
-  $('#new-req').addEventListener('click', function () {
-    form.reset(); st = { service: null, day: null, slot: null };
-    ['e-ad', 'e-tel', 'e-kvkk'].forEach(function (id) { $('#' + id).textContent = ''; });
-    done.hidden = true; nav.hidden = false; renderServices(); go(1); focusStep();
+  document.getElementById('wiz-reset').addEventListener('click', function () {
+    form.reset();
+    state = { service: null, doctor: null, day: null, slot: null };
+    ['e-ad', 'e-tel', 'e-kvkk'].forEach(function (id) { document.getElementById(id).textContent = ''; });
+    done.hidden = true; navBar.hidden = false; form.querySelector('.wiz-progress').hidden = false;
+    renderServices(); go(1); focusStep();
   });
+  form.addEventListener('submit', function (e) { e.preventDefault(); btnNext.click(); });
 
-  /* Tedavi kartlarından ön seçim */
-  var PICK = { seffaf: 'seffaf', diseti: 'diseti', estetik: 'estetik', genel: 'genel' };
-  $$('[data-pick]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      st.service = PICK[a.dataset.pick]; done.hidden = true; nav.hidden = false; renderServices(); go(1);
-      setTimeout(focusStep, 500);
+  /* Hero hızlı başlangıç */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (b) {
+    b.addEventListener('click', function () {
+      var g = b.getAttribute('data-quick');
+      done.hidden = true; navBar.hidden = false; form.querySelector('.wiz-progress').hidden = false;
+      state = { service: null, doctor: null, day: null, slot: null };
+      if (g === 'muayene') { state.service = 'muayene'; renderServices(); go(2); }
+      else { renderServices(g); go(1); }
+      document.getElementById('randevu').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      setTimeout(focusStep, 450);
     });
   });
 
-  renderServices(); go(1);
+  renderServices();
+  go(1);
 
-  /* Harita */
-  $('#map-load').addEventListener('click', function () {
-    var m = $('#map');
-    m.innerHTML = '<iframe title="Kozmikdent konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=' +
-      encodeURIComponent('Ergene Apartmanı, Meşrutiyet Cd. 20, Çankaya, Ankara') + '&output=embed"></iframe>';
-    m.classList.add('is-loaded');
+  /* ---------- Harita (tıkla-yükle) ---------- */
+  var mapBtn = document.getElementById('map-load');
+  if (mapBtn) mapBtn.addEventListener('click', function () {
+    var map = document.getElementById('map');
+    var q = encodeURIComponent('Ergene Apartmanı, Meşrutiyet Cd. 20, Çankaya, Ankara');
+    map.innerHTML = '<iframe title="Kozmikdent konum haritası" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=' + q + '&output=embed"></iframe>';
+    map.classList.add('is-loaded');
   });
 
-  $('#yil').textContent = new Date().getFullYear();
+  var y = document.getElementById('yil'); if (y) y.textContent = new Date().getFullYear();
 })();
