@@ -259,3 +259,8 @@ details[open] > summary::after{transform:translateY(-30%) rotate(-135deg)}
 
 /* Demo şeridi (yalnızca demo yayını) */
 .demo-bar{background:#0A1F35; color:#A9DDE3; font-size:.78rem; letter-spacing:.04em; text-align:center; padding:6px 12px; border-bottom:1px solid rgba(255,255,255,.12)}
+
+/* Google yorum bağlantısı */
+.hero-reviews{margin-top:22px}
+.hero-reviews a{display:inline-flex; gap:6px; align-items:center; font-weight:600; color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px}
+.hero-reviews a:hover{text-decoration-thickness:2px}
