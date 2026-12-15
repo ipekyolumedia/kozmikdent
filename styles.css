@@ -22,6 +22,7 @@ img,svg{display:block}
 .skip:focus{top:12px}
 :focus-visible{outline:2px solid var(--cyan); outline-offset:3px}
 .section :focus-visible{outline-color:var(--petrol)}
+.booking-side :focus-visible{outline-color:var(--cyan)}
 
 /* Butonlar */
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:0 22px; border-radius:var(--r);
@@ -89,7 +90,7 @@ img,svg{display:block}
 .tablist{display:flex; flex-direction:column; border-left:1px solid var(--line)}
 .tablist [role=tab]{text-align:left; background:none; border:0; border-left:3px solid transparent; margin-left:-2px; padding:14px 18px; cursor:pointer;
   font:600 1.05rem var(--f-head); color:var(--muted); display:flex; flex-direction:column; gap:2px; transition:color .2s, border-color .2s}
-.tablist [role=tab] small{font:400 .8rem var(--f-body); color:#6B7B8A}
+.tablist [role=tab] small{font:400 .8rem var(--f-body); color:var(--muted)}
 .tablist [role=tab][aria-selected=true]{color:var(--navy); border-left-color:var(--petrol)}
 .tablist [role=tab]:hover{color:var(--navy)}
 .panel-intro{color:var(--muted); max-width:62ch; margin-bottom:20px}
@@ -161,7 +162,7 @@ details[open] > summary::after{transform:translateY(-30%) rotate(-135deg)}
 .field label{display:block; font-weight:600; font-size:.9rem; margin-bottom:6px}
 .opt{font-weight:400; color:var(--muted)}
 .field input:not([type=checkbox]), .field textarea{width:100%; padding:12px 14px; border:1px solid #AEBDC7; border-radius:var(--r); font:inherit; color:var(--ink); background:var(--white)}
-.field input:focus, .field textarea:focus{border-color:var(--petrol); outline:2px solid rgba(19,107,120,.25); outline-offset:0}
+.field input:focus, .field textarea:focus{border-color:var(--petrol); outline:2px solid var(--petrol); outline-offset:1px}
 .field input[aria-invalid=true]{border-color:var(--err)}
 .check{display:grid; grid-template-columns:22px 1fr; gap:10px; align-items:start}
 .check input{width:20px; height:20px; margin:2px 0 0; accent-color:var(--petrol)}
@@ -257,10 +258,123 @@ details[open] > summary::after{transform:translateY(-30%) rotate(-135deg)}
   *,*::before,*::after{transition:none !important; animation:none !important}
 }
 
-/* Demo şeridi (yalnızca demo yayını) */
-.demo-bar{background:#0A1F35; color:#A9DDE3; font-size:.78rem; letter-spacing:.04em; text-align:center; padding:6px 12px; border-bottom:1px solid rgba(255,255,255,.12)}
 
 /* Google yorum bağlantısı */
 .hero-reviews{margin-top:22px}
 .hero-reviews a{display:inline-flex; gap:6px; align-items:center; font-weight:600; color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px}
 .hero-reviews a:hover{text-decoration-thickness:2px}
+
+/* ==========================================================
+   2026-12-14 — Tipografi ritmi + hareket dili (referans raporu §R)
+   Yazı: büyük ölçekli, sıkı aralıklı grotesk başlık + italik vurgu;
+   geniş aralıklı küçük büyük-harf etiketler. Hareket: maske ile
+   satır satır giriş, kaydırmada yumuşak belirme, yörünge çizimi,
+   ince hover tepkileri. Yalnızca transform/opacity; kütüphane yok.
+   ========================================================== */
+:root{--ease:cubic-bezier(.22,.61,.36,1); --ease-out:cubic-bezier(.16,1,.3,1)}
+
+/* Etiket sistemi (geniş harf aralığı) */
+.eyebrow, .quick-step, .done-tag{letter-spacing:.22em; font-size:.74rem; font-weight:600}
+.kunye dt, .side-facts span{letter-spacing:.18em; font-size:.7rem}
+
+/* Hero başlığı: büyük ölçek, sıkı aralık, satır maskesi */
+.hero h1{font-size:clamp(2.45rem, 6.2vw, 5.1rem); line-height:1; letter-spacing:-.04em; font-weight:600; max-width:none}
+.hero h1 .line{display:block; overflow:hidden; padding-bottom:.09em; margin-bottom:-.09em}
+.hero h1 .line > span{display:block}
+.hero h1 em{font-style:italic; font-weight:500; color:#A9DDE3; letter-spacing:-.03em}
+.hero h1 span{color:inherit}
+.lead{margin-top:26px}
+
+/* Bölüm başlıkları: daha büyük ölçek, sıkı ritim */
+.section-head h2, .booking-side h2{font-size:clamp(2rem, 4.4vw, 3.35rem); line-height:1.02; letter-spacing:-.035em}
+.num{border-top:0; padding-top:10px; background:linear-gradient(currentColor,currentColor) left top/40px 2px no-repeat; transition:background-size .9s var(--ease-out) .15s}
+
+/* Yörünge: çizim + uydu */
+.orbit-path{fill:none; stroke:var(--cyan); stroke-opacity:.28; stroke-width:1; vector-effect:non-scaling-stroke}
+.orbit-path--inner{stroke-opacity:.12}
+.orbit-dot{fill:var(--cyan); opacity:.8}
+
+/* Kayan uzmanlık bandı (dekoratif, aria-hidden) */
+.band{overflow:hidden; background:var(--paper); border-bottom:1px solid var(--line); padding:26px 0}
+.band-track{display:flex; width:max-content; animation:band 48s linear infinite}
+.band:hover .band-track{animation-play-state:paused}
+.band span{display:flex; align-items:center; font:600 clamp(1.9rem, 4.6vw, 3.4rem)/1 var(--f-head); letter-spacing:-.03em; color:transparent; -webkit-text-stroke:1px #8FA9B8; white-space:nowrap; padding-right:.9em}
+.band span::after{content:""; width:.22em; height:.22em; margin-left:.9em; border-radius:50%; background:var(--petrol); opacity:.7}
+@keyframes band{to{transform:translateX(-50%)}}
+
+/* Hover ve mikro etkileşimler */
+.btn{transition:background .25s, border-color .25s, color .25s, transform .25s var(--ease), box-shadow .25s}
+.btn:hover{transform:translateY(-1px); box-shadow:0 10px 22px -14px rgba(14,42,71,.6)}
+.btn:active{transform:translateY(0)}
+.site-nav a:not(.btn){background:linear-gradient(currentColor,currentColor) left 100%/0 1px no-repeat; padding-bottom:3px; transition:color .2s, background-size .35s var(--ease)}
+.site-nav a:not(.btn):hover{background-size:100% 1px}
+.quick-list button::after{transition:transform .3s var(--ease)}
+.quick-list button:hover::after{transform:translateX(4px)}
+.quick-list button{transition:border-color .2s, background .2s, transform .3s var(--ease)}
+.quick-list button:hover{transform:translateX(2px)}
+.doctor{transition:transform .4s var(--ease), border-color .3s, box-shadow .4s var(--ease)}
+.doctor:hover{transform:translateY(-4px); border-color:#9FC3CA; box-shadow:0 22px 40px -30px rgba(14,42,71,.55)}
+.mono{transition:background .3s, color .3s}
+.doctor:hover .mono{background:var(--petrol); color:var(--white)}
+.items summary, .faq summary{transition:background .2s}
+.items summary:hover, .faq summary:hover{background:#F0F6F7; border-radius:var(--r)}
+.tabpanel:not([hidden]){animation:panelIn .45s var(--ease-out)}
+details[open] > p{animation:fadeIn .35s var(--ease)}
+@keyframes panelIn{from{opacity:0; transform:translateY(8px)}}
+@keyframes fadeIn{from{opacity:0}}
+.site-header{transition:box-shadow .3s, background .3s}
+.site-header.is-scrolled{box-shadow:0 10px 30px -18px rgba(0,0,0,.6); background:rgba(14,42,71,.97)}
+
+/* Süreç çizgisi: kaydırınca çizilir */
+.steps{position:relative; border-top:0}
+.steps::before{content:""; position:absolute; left:0; right:0; top:0; height:1px; background:var(--line); transform-origin:left; transition:transform 1.2s var(--ease-out)}
+
+/* Footer imzası */
+.credit{grid-column:1 / -1; margin-top:6px; padding-top:14px; border-top:1px solid var(--line-d); font-size:.8rem; color:#8FA6BA}
+.credit a{color:#DCE6EE; text-underline-offset:3px}
+.credit a:hover{color:var(--white)}
+.doc + .site-footer .footer-row{grid-template-columns:1fr}
+
+/* ---------- Yalnızca hareket açıkken (JS + reduced-motion kapalı) ---------- */
+.js-motion [data-hero]{opacity:0; transform:translateY(16px); transition:opacity .9s var(--ease), transform 1s var(--ease-out)}
+.js-motion .hero h1 [data-hero]{opacity:1; transform:translateY(105%); transition-property:transform; transition-duration:1.05s; transition-timing-function:var(--ease-out)}
+.js-motion [data-hero="1"]{transition-delay:.08s}
+.js-motion [data-hero="2"]{transition-delay:.18s}
+.js-motion [data-hero="3"]{transition-delay:.28s}
+.js-motion [data-hero="4"]{transition-delay:.45s}
+.js-motion [data-hero="5"]{transition-delay:.58s}
+.js-motion [data-hero="6"]{transition-delay:.7s}
+.js-motion.is-ready [data-hero]{opacity:1; transform:none}
+.js-motion .orbit{opacity:0; transform:scale(1.04); transform-origin:60% 55%; transition:opacity 2.2s var(--ease) .2s, transform 2.6s var(--ease-out) .2s}
+.js-motion.is-ready .orbit{opacity:1; transform:none}
+.js-motion.is-ready .hero h1 [data-hero]{transform:none}
+
+.js-motion [data-reveal]:not([data-reveal=stagger]){opacity:0; transform:translateY(26px); transition:opacity .8s var(--ease), transform .9s var(--ease-out)}
+.js-motion [data-reveal=stagger] > *{opacity:0; transform:translateY(26px); transition:opacity .8s var(--ease), transform .9s var(--ease-out)}
+.js-motion [data-reveal=stagger] > *:nth-child(2){transition-delay:.09s}
+.js-motion [data-reveal=stagger] > *:nth-child(3){transition-delay:.18s}
+.js-motion [data-reveal=stagger] > *:nth-child(4){transition-delay:.27s}
+.js-motion [data-reveal].is-in, .js-motion [data-reveal=stagger].is-in > *{opacity:1; transform:none}
+.js-motion .section-head .num, .js-motion .booking-side .num{background-size:0 2px}
+.js-motion .is-in .num{background-size:40px 2px}
+.js-motion .steps::before{transform:scaleX(0)}
+.js-motion .steps.is-in::before{transform:scaleX(1)}
+.js-motion .doctors.is-in > .doctor{transition-property:opacity, transform, border-color, box-shadow; transition-duration:.8s, .4s, .3s, .4s}
+.js-motion .doctors.is-in > .doctor:hover{transform:translateY(-4px); transition-delay:0s}
+
+@media (max-width:760px){
+  .band{padding:18px 0}
+  .steps::before{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .band-track{animation:none}
+  [data-hero], [data-reveal], [data-reveal] > *{opacity:1 !important; transform:none !important}
+}
+
+/* Bant: dokunarak/tıklayarak durdur-başlat (WCAG 2.2.2) */
+.band{cursor:pointer}
+.band.is-paused .band-track{animation-play-state:paused}
+@media print{
+  .js-motion [data-hero], .js-motion [data-reveal], .js-motion [data-reveal] > *, .js-motion .hero h1 [data-hero]{opacity:1 !important; transform:none !important}
+  .band, .orbit{display:none}
+}

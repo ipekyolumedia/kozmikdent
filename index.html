@@ -14,8 +14,9 @@
 <meta property="og:description" content="Ortodonti ve dişeti uzmanlığı aynı klinikte. Kızılay, Çankaya / Ankara.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script>(function(d){if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window){d.classList.add("js-motion");setTimeout(function(){if(!d.classList.contains("motion-live"))d.classList.remove("js-motion")},2500)}})(document.documentElement)</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -40,7 +41,6 @@
 </script>
 </head>
 <body>
-<div class="demo-bar" role="note">Demo önizleme · Yayın öncesi taslak · Hazırlayan: İpekyolu Media</div>
 <a class="skip" href="#icerik">İçeriğe geç</a>
 
 <header class="site-header" id="ust">
@@ -63,21 +63,21 @@
 <main id="icerik">
 
 <section class="hero" aria-labelledby="hero-baslik">
-  <svg class="orbit" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="760" cy="330" rx="620" ry="190" transform="rotate(-12 760 330)"/><circle class="orbit-dot" cx="1296" cy="180" r="5"/></svg>
+  <svg class="orbit" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><g transform="rotate(-12 760 330)"><ellipse class="orbit-path" cx="760" cy="330" rx="620" ry="190"/><ellipse class="orbit-path orbit-path--inner" cx="760" cy="330" rx="470" ry="138"/><circle class="orbit-dot" r="5" cx="1380" cy="330"/></g></svg>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Kızılay · Çankaya / Ankara</p>
-      <h1 id="hero-baslik">Ortodonti ve dişeti uzmanlığı, <span>aynı klinikte.</span></h1>
-      <p class="lead">Diş teli ve şeffaf plaktan implant ve dişeti tedavisine kadar; ortodonti ve dişeti tedavileri bu alanların uzman hekimlerince, genel ve estetik tedaviler diş hekimimizce planlanır.</p>
-      <dl class="kunye">
+      <p class="eyebrow" data-hero="0">Kızılay · Çankaya / Ankara</p>
+      <h1 id="hero-baslik"><span class="line"><span data-hero="1">Ortodonti ve</span></span> <span class="line"><span data-hero="2">dişeti uzmanlığı,</span></span> <span class="line"><span data-hero="3"><em>aynı klinikte.</em></span></span></h1>
+      <p class="lead" data-hero="4">Diş teli ve şeffaf plaktan implant ve dişeti tedavisine kadar; ortodonti ve dişeti tedavileri bu alanların uzman hekimlerince, genel ve estetik tedaviler diş hekimimizce planlanır.</p>
+      <dl class="kunye" data-hero="5">
         <div><dt>Ortodonti</dt><dd>Uzm. Dt. Ozan Acar</dd></div>
         <div><dt>Periodontoloji</dt><dd>Uzm. Dt. İrem Aşkın Acar</dd></div>
         <div><dt>Diş hekimi</dt><dd>Dt. Meltem Güçlü</dd></div>
         <div><dt>Çalışma saatleri</dt><dd>Pzt–Cmt 10:00–19:00</dd></div>
       </dl>
-      <p class="hero-reviews"><a href="https://share.google/mejIvPzwjT2dn64q5" target="_blank" rel="noopener">Google yorumlarımızı okuyun <span aria-hidden="true">↗</span></a></p>
+      <p class="hero-reviews" data-hero="6"><a href="https://share.google/mejIvPzwjT2dn64q5" target="_blank" rel="noopener">Google yorumlarımızı okuyun <span aria-hidden="true">↗</span></a></p>
     </div>
-    <aside class="quick" aria-labelledby="quick-baslik">
+    <aside class="quick" aria-labelledby="quick-baslik" data-hero="4">
       <p class="quick-step">Randevu talebi · 1 dakika</p>
       <h2 id="quick-baslik">Hangi konuda destek istiyorsunuz?</h2>
       <div class="quick-list">
@@ -91,9 +91,11 @@
   </div>
 </section>
 
+<div class="band" aria-hidden="true"><div class="band-track"><span>Ortodonti</span><span>Periodontoloji</span><span>Estetik</span><span>İmplant</span><span>Şeffaf plak</span><span>Çocuk ortodontisi</span><span>Ortodonti</span><span>Periodontoloji</span><span>Estetik</span><span>İmplant</span><span>Şeffaf plak</span><span>Çocuk ortodontisi</span></div></div>
+
 <section class="section" id="tedaviler" aria-labelledby="ted-baslik">
   <div class="wrap">
-    <header class="section-head">
+    <header class="section-head" data-reveal>
       <p class="num">01</p>
       <div>
         <h2 id="ted-baslik">Tedaviler</h2>
@@ -101,7 +103,7 @@
       </div>
     </header>
 
-    <div class="tabs">
+    <div class="tabs" data-reveal>
       <div class="tablist" role="tablist" aria-label="Tedavi alanları">
         <button role="tab" id="tab-orto" aria-controls="panel-orto" aria-selected="true">Ortodonti<small>Uzm. Dt. Ozan Acar</small></button>
         <button role="tab" id="tab-perio" aria-controls="panel-perio" aria-selected="false" tabindex="-1">Dişeti ve cerrahi<small>Uzm. Dt. İrem Aşkın Acar</small></button>
@@ -154,14 +156,14 @@
 
 <section class="section section-alt" id="hekimler" aria-labelledby="hek-baslik">
   <div class="wrap">
-    <header class="section-head">
+    <header class="section-head" data-reveal>
       <p class="num">02</p>
       <div>
         <h2 id="hek-baslik">Hekimler</h2>
         <p>Ortodonti uzmanı, periodontoloji uzmanı ve diş hekiminden oluşan ekip.</p>
       </div>
     </header>
-    <div class="doctors">
+    <div class="doctors" data-reveal="stagger">
       <article class="doctor">
         <div class="mono" aria-hidden="true">OA</div>
         <h3>Uzm. Dt. Ozan Acar</h3>
@@ -186,14 +188,14 @@
 
 <section class="section" id="surec" aria-labelledby="sur-baslik">
   <div class="wrap">
-    <header class="section-head">
+    <header class="section-head" data-reveal>
       <p class="num">03</p>
       <div>
         <h2 id="sur-baslik">Randevudan tedaviye</h2>
         <p>İlk başvurudan kontrollere kadar sizi neyin beklediği.</p>
       </div>
     </header>
-    <ol class="steps">
+    <ol class="steps" data-reveal="stagger">
       <li><strong>Talep</strong><p>Online form, telefon veya WhatsApp üzerinden randevu talebi.</p></li>
       <li><strong>Teyit</strong><p>Klinik sizi arar; gün, saat ve hekimi birlikte netleştirirsiniz.</p></li>
       <li><strong>Muayene ve plan</strong><p>Muayene, gerekirse röntgen; seçenekler ve süre size anlatılır.</p></li>
@@ -204,7 +206,7 @@
 
 <section class="section booking" id="randevu" aria-labelledby="ran-baslik">
   <div class="wrap booking-grid">
-    <header class="booking-side">
+    <header class="booking-side" data-reveal>
       <p class="num">04</p>
       <h2 id="ran-baslik">Randevu talebi</h2>
       <p>Formu doldurduğunuzda talebiniz özetlenir ve klinik WhatsApp hattına tek dokunuşla iletilir. <strong>Randevu, klinik sizi arayıp teyit ettiğinde kesinleşir.</strong></p>
@@ -215,7 +217,7 @@
       </ul>
     </header>
 
-    <form class="wizard" id="wizard" novalidate>
+    <form class="wizard" id="wizard" novalidate data-reveal>
       <ol class="wiz-progress" aria-hidden="true">
         <li class="is-active">Tedavi</li><li>Hekim</li><li>Gün ve saat</li><li>Bilgiler</li>
       </ol>
@@ -267,14 +269,14 @@
 
 <section class="section" id="iletisim" aria-labelledby="ilt-baslik">
   <div class="wrap">
-    <header class="section-head">
+    <header class="section-head" data-reveal>
       <p class="num">05</p>
       <div>
         <h2 id="ilt-baslik">İletişim ve sık sorulanlar</h2>
         <p>Kızılay'da, Meşrutiyet Caddesi üzerinde.</p>
       </div>
     </header>
-    <div class="contact-grid">
+    <div class="contact-grid" data-reveal="stagger">
       <div class="contact">
         <dl class="contact-list">
           <div><dt>Adres</dt><dd>Ergene Apt., Meşrutiyet Cd. D:20/16<br>06420 Çankaya / Ankara</dd></div>
@@ -309,6 +311,7 @@
     <p><strong>Kozmikdent</strong> Ağız ve Diş Sağlığı Polikliniği · Çankaya / Ankara</p>
     <nav aria-label="Alt menü"><a href="kvkk.html">KVKK aydınlatma metni</a><a href="#ust">Başa dön</a></nav>
     <p class="fine">Bu sitedeki bilgiler genel bilgilendirme amaçlıdır; tanı ve tedavi için hekim muayenesi gerekir. © <span id="yil">2026</span></p>
+    <p class="credit">Tasarım: <a href="https://www.ipekyolumedia.com" target="_blank" rel="noopener">İpekyolu Media</a></p>
   </div>
 </footer>
 

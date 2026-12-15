@@ -3,6 +3,38 @@
   'use strict';
   var WA_NUMBER = '905465453977';
 
+  /* ---------- Hareket dili (reduced-motion'da hiç çalışmaz) ---------- */
+  var root = document.documentElement;
+  var header = document.querySelector('.site-header');
+  if (header) {
+    var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+  var band = document.querySelector('.band');
+  if (band) band.addEventListener('click', function () { band.classList.toggle('is-paused'); });
+  if (root.classList.contains('js-motion')) {
+    root.classList.add('motion-live');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('is-ready'); }); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-reveal], .steps'), function (n) { io.observe(n); });
+    /* Yörüngede dolaşan uydu (logodaki yörünge noktası) */
+    var dot = document.querySelector('.orbit-dot');
+    if (dot) {
+      var NS = 'http://www.w3.org/2000/svg';
+      var mo = document.createElementNS(NS, 'animateMotion');
+      mo.setAttribute('dur', '46s');
+      mo.setAttribute('repeatCount', '3'); mo.setAttribute('fill', 'freeze');
+      mo.setAttribute('path', 'M1380 330 A620 190 0 1 1 140 330 A620 190 0 1 1 1380 330');
+      dot.setAttribute('cx', '0'); dot.setAttribute('cy', '0');
+      dot.appendChild(mo);
+    }
+  }
+
   /* ---------- Mobil menü ---------- */
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('site-nav');
