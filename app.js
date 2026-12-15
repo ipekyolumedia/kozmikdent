@@ -15,7 +15,9 @@
   if (band) band.addEventListener('click', function () { band.classList.toggle('is-paused'); });
   if (root.classList.contains('js-motion')) {
     root.classList.add('motion-live');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('is-ready'); }); });
+    var ready = function () { root.classList.add('is-ready'); };
+    requestAnimationFrame(function () { requestAnimationFrame(ready); });
+    setTimeout(ready, 600); /* rAF çalışmazsa (arka plan sekmesi, bazı webview) içerik yine görünür */
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
